@@ -3,112 +3,167 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 Watch Log</title>
+  <title>2026 Film Log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f1014;
-      --surface: #181a21;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #e5e7eb;
-      --border: #262934;
+      --bg: #fff9fb;
+      --paper: #ffffff;
+      --blush-soft: #fceef3;
+      --blush-mid: #f7dce6;
+      --ink: #2c101d;
+      --muted: #85586c;
+      --rose: #c83e6d;
+      --rose-deep: #9e2650;
+      --border: rgba(158, 38, 80, 0.14);
+      --radius: 12px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
-      padding: 28px 16px 64px;
+      position: relative;
+      background:
+        radial-gradient(ellipse 85% 38% at 50% -6%, rgba(235, 130, 168, 0.24), transparent 65%),
+        radial-gradient(circle at 12% 28%, rgba(252, 206, 223, 0.45), transparent 45%),
+        radial-gradient(circle at 88% 72%, rgba(248, 187, 210, 0.35), transparent 50%),
+        var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      padding: 42px 16px 84px;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 960px; margin: 0 auto; }
+
+    /* Subtle 35mm film grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.045;
+      background-image: radial-gradient(#3b1525 0.65px, transparent 0.65px);
+      background-size: 3px 3px;
+    }
+
+    .wrap {
+      position: relative;
+      max-width: 1020px;
+      margin: 0 auto;
+      z-index: 1;
+    }
+
+    /* Cinematic Header / Ticket Stub Feel */
     header {
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 26px 20px 24px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 12px 34px rgba(158, 38, 80, 0.07);
     }
-    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+
+    .reel-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--rose);
+      background: var(--blush-soft);
+      border: 1px solid var(--blush-mid);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(2.8rem, 7.5vw, 4.1rem);
+      line-height: 0.98;
+      color: var(--ink);
+    }
+
+    h1 span.amp {
+      font-style: normal;
+      color: var(--rose);
+    }
+
     .stats {
-      margin-top: 8px;
-      font-size: 0.9rem;
+      margin-top: 12px;
+      font-size: 0.88rem;
       color: var(--muted);
+      letter-spacing: 0.01em;
     }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 22px 0 32px;
+    }
+
+    .search {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 9px 15px;
+      border-radius: 999px;
+      width: 225px;
+      outline: none;
+      box-shadow: 0 4px 14px rgba(158, 38, 80, 0.05);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search::placeholder { color: var(--muted); }
+    .search:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 3px rgba(200, 62, 109, 0.14);
+    }
+
+    .pill {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(158, 38, 80, 0.04);
+      transition: all 0.2s ease;
+    }
+
+    .pill:hover {
+      color: var(--rose-deep);
+      background: var(--blush-soft);
+    }
+
+    .pill.active {
+      background: linear-gradient(135deg, #d94b7a, #b32c5a);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(179, 44, 90, 0.25);
+    }
+
+    /* Film Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    @media (min-width: 640px) {
-      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .poster-wrap {
-      position: relative;
-      aspect-ratio: 2 / 3;
-      background: #111318;
-    }
-    .poster-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .placeholder {
-      height: 100%;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .num {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: rgba(15, 16, 20, 0.85);
-      color: var(--accent);
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-    .meta { padding: 10px; }
-    .title {
-      font-size: 0.88rem;
-      font-weight: 600;
-      line-height: 1.3;
-      margin-bottom: 4px;
-    }
-    .sub {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-    .tag.rewatch {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text);
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <header>
-      <h1>2026 Films</h1>
-      <p class="stats">{{TOTAL_COUNT}} watched &middot; {{REWATCH_COUNT}} rewatches</p>
-    </header>
-    <main class="grid">
-      {{CARDS}}
-    </main>
-  </div>
-</body>
-</html>
+      gap:
