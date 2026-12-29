@@ -5,18 +5,32 @@ import re
 import urllib.parse
 import urllib.request
 
-API_KEY = os.environ.get("TMDB_API_KEY", "").strip()
 CACHE_FILE = "cache.json"
 OUT_DIR = "dist"
 
-TMDB_OVERRIDES = {
-    "the rip": {"query": "The Rip", "year": "2026"},
-    "coma": {"query": "Coma", "year": "1978"},
-    "within": {"query": "Within", "year": "2016"},
-    "prahaar": {"query": "Prahaar", "year": "2026"},
-    "john doe": {"query": "John Doe", "year": "2026"},
-    "the crash": {"query": "The Crash", "year": "2026"},
+# Helps Wikipedia pick the exact right movie page
+WIKI_OVERRIDES = {
+    "the rip": "The Rip (2026 film)",
+    "coma": "Coma (1978 film)",
+    "apocalyptico": "Apocalypto",
+    "apocalypto": "Apocalypto",
+    "within": "Within (2016 film)",
+    "prahaar": "Prahaar (2026 film)",  # change to "Prahaar: The Final Attack" if 1991
+    "john doe": "John Doe (2026 film)",
+    "the crash": "The Crash (2026 film)",
+    "f1": "F1 (film)",
+    "sinners": "Sinners (2025 film)",
+    "michael": "Michael (2026 film)",
+    "knowing": "Knowing (film)",
+    "twilight": "Twilight (2008 film)",
+    "insomnia": "Insomnia (2002 film)",
+    "desperado": "Desperado (film)",
+    "troy": "Troy (film)",
+    "tenet": "Tenet (film)",
+    "the town": "The Town (2010 film)",
 }
+
+HEADERS = {"User-Agent": "MovieLog2026/1.0 (personal static site builder)"}
 
 
 def parse_movies(path="movies.txt"):
@@ -39,27 +53,43 @@ def parse_movies(path="movies.txt"):
     return items
 
 
-def fetch_tmdb(query, year=None):
-    if not API_KEY:
-        return {"year": str(year or ""), "poster": ""}
-    q = urllib.parse.quote(query)
-    year_param = f"&year={urllib.parse.quote(str(year))}" if year else ""
-    url = f"https://api.themoviedb.org/3/search/movie?api_key={API_KEY}&query={q}{year_param}"
-    req = urllib.request.Request(url, headers={"Accept": "application/json"})
+def fetch_json(url):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_wikipedia(query):
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            results = data.get("results") or []
-            if not results:
-                return {"year": str(year or ""), "poster": ""}
-            top = results[0]
-            release_date = top.get("release_date") or ""
-            rel_year = release_date[:4] if len(release_date) >= 4 else str(year or "")
-            poster_path = top.get("poster_path")
-            poster_url = f"https://image.tmdb.org/t/p/w500{poster_path}" if poster_path else ""
-            return {"year": rel_year, "poster": poster_url}
+        # 1. Search Wikipedia for the best matching page title
+        s_url = (
+            "https://en.wikipedia.org/w/api.php?"
+            f"action=query&list=search&srsearch={urllib.parse.quote(query)}&format=json&srlimit=1"
+        )
+        s_data = fetch_json(s_url)
+        hits = s_data.get("query", {}).get("search", [])
+        if not hits:
+            return {"year": "", "poster": ""}
+        page_title = hits[0]["title"]
+
+        # 2. Fetch summary + thumbnail via REST API
+        rest_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(page_title.replace(' ', '_'))}"
+        summary = fetch_json(rest_url)
+
+        poster = ""
+        if "thumbnail" in summary and "source" in summary["thumbnail"]:
+            poster = summary["thumbnail"]["source"]
+        elif "originalimage" in summary and "source" in summary["originalimage"]:
+            poster = summary["originalimage"]["source"]
+
+        # Grab a 4-digit year from the short description or extract
+        text = f"{summary.get('description', '')} {summary.get('extract', '')}"
+        ym = re.search(r"\b(19\d{2}|20\d{2})\b", text)
+        year = ym.group(1) if ym else ""
+
+        return {"year": year, "poster": poster}
     except Exception:
-        return {"year": str(year or ""), "poster": ""}
+        return {"year": "", "poster": ""}
 
 
 def build():
@@ -73,20 +103,18 @@ def build():
     enriched = []
 
     for idx, item in enumerate(parsed, start=1):
-        override = TMDB_OVERRIDES.get(item["key"], {})
-        search_query = override.get("query", item["title"])
-        search_year = override.get("year")
-        cache_key = f"{search_query.lower()}|{search_year or ''}"
+        search_query = WIKI_OVERRIDES.get(item["key"], f"{item['title']} film")
+        cache_key = search_query.lower()
 
         if cache_key not in cache:
-            cache[cache_key] = fetch_tmdb(search_query, search_year)
+            cache[cache_key] = fetch_wikipedia(search_query)
 
         meta = cache[cache_key]
         enriched.append({
             "index": idx,
             "title": item["title"],
             "rewatch": item["rewatch"],
-            "year": meta.get("year") or (search_year or ""),
+            "year": meta.get("year", ""),
             "poster": meta.get("poster", ""),
         })
 
