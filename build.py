@@ -13,11 +13,22 @@ OUT_DIR = "dist"
 # Locks in the exact movie version using title + year hint
 IMDB_OVERRIDES = {
     "the rip": {"query": "The Rip", "year": "2026"},
+    "the gentleman": {"query": "The Gentlemen", "year": "2019"},
+    "wuthering heights": {"query": "Wuthering Heights", "year": "2026"},
+    "dhurandar": {"query": "Dhurandhar", "year": "2025"},
+    "dhurandar 2": {"query": "Dhurandhar 2", "year": "2026"},
+    "project hail mary": {"query": "Project Hail Mary", "year": "2026"},
+    "spider-man: brand new day": {"query": "Spider-Man: Brand New Day", "year": "2026"},
+    "the devil wears prada 2": {"query": "The Devil Wears Prada 2", "year": "2026"},
+    "he-man: masters of the universe": {"query": "Masters of the Universe", "year": "2026"},
+    "in the heart of the sea": {"query": "In the Heart of the Sea", "year": "2015"},
+    "a toxic love story": {"query": "A Toxic Love Story", "year": "2026"},
+    "a toix love story": {"query": "A Toxic Love Story", "year": "2026"},
     "coma": {"query": "Coma", "year": "1978"},
     "apocalyptico": {"query": "Apocalypto", "year": "2006"},
     "apocalypto": {"query": "Apocalypto", "year": "2006"},
     "within": {"query": "Within", "year": "2016"},
-    "prahaar": {"query": "Prahaar", "year": "2026"},  # change to "1991" if Nana Patekar
+    "prahaar": {"query": "Prahaar", "year": "2026"},
     "john doe": {"query": "John Doe", "year": "2026"},
     "the crash": {"query": "The Crash", "year": "2026"},
     "f1": {"query": "F1", "year": "2025"},
