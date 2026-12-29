@@ -10,39 +10,40 @@ import urllib.request
 CACHE_FILE = "cache.json"
 OUT_DIR = "dist"
 
-# Exact Wikipedia article titles for ambiguous or tricky movies
-WIKI_OVERRIDES = {
-    "the rip": "The Rip (2026 film)",
-    "coma": "Coma (1978 film)",
-    "apocalyptico": "Apocalypto",
-    "apocalypto": "Apocalypto",
-    "within": "Within (2016 film)",
-    "prahaar": "Prahaar (2026 film)",  # change to "Prahaar: The Final Attack" for 1991
-    "john doe": "John Doe (2026 film)",
-    "the crash": "The Crash (2026 film)",
-    "f1": "F1 (film)",
-    "sinners": "Sinners (2025 film)",
-    "michael": "Michael (2026 film)",
-    "knowing": "Knowing (film)",
-    "twilight": "Twilight (2008 film)",
-    "insomnia": "Insomnia (2002 film)",
-    "desperado": "Desperado (film)",
-    "troy": "Troy (film)",
-    "tenet": "Tenet (film)",
-    "the town": "The Town (2010 film)",
-    "spider-man: brand new day": "Spider-Man: Brand New Day",
-    "lotr: the fellowship of the ring": "The Lord of the Rings: The Fellowship of the Ring",
-    "lotr: the two towers": "The Lord of the Rings: The Two Towers",
-    "lotr: the return of the king": "The Lord of the Rings: The Return of the King",
-    "star wars: a new hope": "Star Wars (film)",
-    "ocean's 11": "Ocean's Eleven (2001 film)",
-    "ocean's 12": "Ocean's Twelve",
-    "kingsmen: the secret service": "Kingsman: The Secret Service",
-    "kingsmen: the golden circle": "Kingsman: The Golden Circle",
+# Locks in the exact movie version using title + year hint
+IMDB_OVERRIDES = {
+    "the rip": {"query": "The Rip", "year": "2026"},
+    "coma": {"query": "Coma", "year": "1978"},
+    "apocalyptico": {"query": "Apocalypto", "year": "2006"},
+    "apocalypto": {"query": "Apocalypto", "year": "2006"},
+    "within": {"query": "Within", "year": "2016"},
+    "prahaar": {"query": "Prahaar", "year": "2026"},  # change to "1991" if Nana Patekar
+    "john doe": {"query": "John Doe", "year": "2026"},
+    "the crash": {"query": "The Crash", "year": "2026"},
+    "f1": {"query": "F1", "year": "2025"},
+    "sinners": {"query": "Sinners", "year": "2025"},
+    "michael": {"query": "Michael", "year": "2026"},
+    "knowing": {"query": "Knowing", "year": "2009"},
+    "twilight": {"query": "Twilight", "year": "2008"},
+    "insomnia": {"query": "Insomnia", "year": "2002"},
+    "desperado": {"query": "Desperado", "year": "1995"},
+    "troy": {"query": "Troy", "year": "2004"},
+    "tenet": {"query": "Tenet", "year": "2020"},
+    "the town": {"query": "The Town", "year": "2010"},
+    "ocean's 11": {"query": "Ocean's Eleven", "year": "2001"},
+    "ocean's 12": {"query": "Ocean's Twelve", "year": "2004"},
+    "kingsmen: the secret service": {"query": "Kingsman: The Secret Service", "year": "2014"},
+    "kingsmen: the golden circle": {"query": "Kingsman: The Golden Circle", "year": "2017"},
+    "lotr: the fellowship of the ring": {"query": "The Lord of the Rings: The Fellowship of the Ring", "year": "2001"},
+    "lotr: the two towers": {"query": "The Lord of the Rings: The Two Towers", "year": "2002"},
+    "lotr: the return of the king": {"query": "The Lord of the Rings: The Return of the King", "year": "2003"},
+    "star wars: a new hope": {"query": "Star Wars", "year": "1977"},
+    "x-men (2000)": {"query": "X-Men", "year": "2000"},
 }
 
 HEADERS = {
-    "User-Agent": "FilmLog2026/1.1 (https://github.com/; educational static site builder)"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Accept": "application/json",
 }
 
 
@@ -70,54 +71,43 @@ def fetch_json(url, retries=3):
     for attempt in range(retries):
         req = urllib.request.Request(url, headers=HEADERS)
         try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            with urllib.request.urlopen(req, timeout=15) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             if e.code in (429, 503):
-                wait = 2 * (attempt + 1)
-                print(f"Rate limited ({e.code}), retrying in {wait}s...")
-                time.sleep(wait)
+                time.sleep(1.5 * (attempt + 1))
             else:
                 print(f"HTTP {e.code} for {url}")
                 return {}
         except Exception as e:
             print(f"Error fetching {url}: {e}")
-            time.sleep(1.5)
+            time.sleep(1)
     return {}
 
 
-def fetch_wikipedia(query):
-    # 1. Search for the best matching Wikipedia page title
-    s_url = (
-        "https://en.wikipedia.org/w/api.php?"
-        f"action=query&list=search&srsearch={urllib.parse.quote(query)}&format=json&srlimit=1"
-    )
-    s_data = fetch_json(s_url)
-    hits = s_data.get("query", {}).get("search", [])
-    if not hits:
-        print(f"No search hit for: {query}")
-        return {"year": "", "poster": ""}
+def fetch_imdb(query, year=None):
+    q = urllib.parse.quote(query.lower())
+    url = f"https://v3.sg.media-imdb.com/suggestion/x/{q}.json"
+    data = fetch_json(url)
+    results = data.get("d") or []
+    if not results:
+        return {"year": str(year or ""), "poster": ""}
 
-    page_title = hits[0]["title"]
-    time.sleep(0.35)
+    # Keep only entries that actually have an image URL
+    candidates = [r for r in results if r.get("i", {}).get("imageUrl")]
+    if not candidates:
+        return {"year": str(year or ""), "poster": ""}
 
-    # 2. Fetch thumbnail + short description via action=query (more reliable than REST in CI)
-    p_url = (
-        "https://en.wikipedia.org/w/api.php?"
-        f"action=query&titles={urllib.parse.quote(page_title)}"
-        "&prop=pageimages|description&piprop=thumbnail&pithumbsize=500&format=json"
-    )
-    p_data = fetch_json(p_url)
-    pages = p_data.get("query", {}).get("pages", {})
-    page = next(iter(pages.values()), {})
+    chosen = candidates[0]
+    if year:
+        for r in candidates:
+            if str(r.get("y", "")) == str(year):
+                chosen = r
+                break
 
-    poster = page.get("thumbnail", {}).get("source", "")
-    desc = page.get("description", "")
-    ym = re.search(r"\b(19\d{2}|20\d{2})\b", f"{page_title} {desc}")
-    year = ym.group(1) if ym else ""
-
-    print(f"Fetched: {query} -> {page_title} | poster={'OK' if poster else 'MISSING'}")
-    return {"year": year, "poster": poster}
+    poster = chosen.get("i", {}).get("imageUrl", "")
+    rel_year = str(chosen.get("y", year or ""))
+    return {"year": rel_year, "poster": poster}
 
 
 def build():
@@ -131,21 +121,23 @@ def build():
     enriched = []
 
     for idx, item in enumerate(parsed, start=1):
-        override = WIKI_OVERRIDES.get(item["key"])
-        search_query = override if override else f"{item['title']} film"
-        cache_key = search_query.lower()
+        override = IMDB_OVERRIDES.get(item["key"], {})
+        search_query = override.get("query", item["title"])
+        search_year = override.get("year")
+        cache_key = f"imdb:{search_query.lower()}|{search_year or ''}"
 
-        # Re-fetch if missing from cache OR previously saved with an empty poster
         if cache_key not in cache or not cache[cache_key].get("poster"):
-            cache[cache_key] = fetch_wikipedia(search_query)
-            time.sleep(0.4)
+            cache[cache_key] = fetch_imdb(search_query, search_year)
+            status = "OK" if cache[cache_key].get("poster") else "MISSING"
+            print(f"#{idx} {item['title']} -> {status}")
+            time.sleep(0.15)
 
         meta = cache[cache_key]
         enriched.append({
             "index": idx,
             "title": item["title"],
             "rewatch": item["rewatch"],
-            "year": meta.get("year", ""),
+            "year": meta.get("year") or (search_year or ""),
             "poster": meta.get("poster", ""),
         })
 
