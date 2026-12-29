@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Watch Log</title>
+  <style>
+    :root {
+      --bg: #0f1014;
+      --surface: #181a21;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #e5e7eb;
+      --border: #262934;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 28px 16px 64px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .stats {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .poster-wrap {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      background: #111318;
+    }
+    .poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .placeholder {
+      height: 100%;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .num {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(15, 16, 20, 0.85);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .meta { padding: 10px; }
+    .title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .tag.rewatch {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>2026 Films</h1>
+      <p class="stats">{{TOTAL_COUNT}} watched &middot; {{REWATCH_COUNT}} rewatches</p>
+    </header>
+    <main class="grid">
+      {{CARDS}}
+    </main>
+  </div>
+</body>
+</html>
