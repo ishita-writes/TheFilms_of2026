@@ -10,50 +10,57 @@
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #fff5f8;
-      --surface-2: #ffe8f0;
-      --ink: #2b101c;
-      --muted: #8a5a6e;
-      --pink: #d63d70;
-      --pink-dark: #a6224f;
-      --border: #f3c8d8;
+      --pink-wash: #fff4f8;
+      --pink-soft: #ffe4ee;
+      --pink-border: #f5c2d4;
+      --pink: #d4386c;
+      --pink-deep: #9c1f49;
+      --ink: #260d18;
+      --muted: #86576b;
       --radius: 12px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       background-color: var(--bg);
-      background-image: radial-gradient(circle at 50% 0%, rgba(255, 182, 209, 0.28), transparent 55%);
+      background-image:
+        radial-gradient(ellipse 85% 32% at 50% 0%, rgba(255, 168, 200, 0.28), transparent 70%),
+        linear-gradient(180deg, #fff8fa 0%, #ffffff 28%, #fff6f9 100%);
       color: var(--ink);
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      padding: 36px 16px 76px;
+      padding: 36px 16px 72px;
       min-height: 100vh;
     }
 
-    .wrap {
-      max-width: 1020px;
+    .container {
+      max-width: 1040px;
       margin: 0 auto;
     }
 
-    header {
+    /* Cinema Header Card */
+    .masthead {
       text-align: center;
       background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px 18px;
-      box-shadow: 0 8px 24px rgba(214, 61, 112, 0.06);
+      border: 1px solid var(--pink-border);
+      border-radius: 20px;
+      padding: 26px 20px;
+      box-shadow: 0 10px 28px rgba(212, 56, 108, 0.07);
     }
 
-    .reel-strip {
+    .kicker {
       display: inline-block;
       font-size: 0.7rem;
       font-weight: 600;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--pink-dark);
-      background: var(--surface);
-      border: 1px solid var(--border);
+      color: var(--pink-deep);
+      background: var(--pink-wash);
+      border: 1px solid var(--pink-border);
       padding: 4px 12px;
       border-radius: 999px;
       margin-bottom: 10px;
@@ -63,129 +70,12 @@
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
       font-weight: 600;
-      font-size: clamp(2.6rem, 7vw, 3.8rem);
+      font-size: clamp(2.6rem, 7vw, 3.9rem);
       line-height: 1;
       color: var(--ink);
     }
 
-    h1 .amp {
+    h1 span {
       font-style: normal;
       color: var(--pink);
     }
-
-    .stats {
-      margin-top: 10px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin: 22px 0 28px;
-    }
-
-    .search {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.85rem;
-      padding: 8px 14px;
-      border-radius: 999px;
-      width: 220px;
-      outline: none;
-    }
-
-    .search:focus {
-      border-color: var(--pink);
-    }
-
-    .pill {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      color: var(--pink-dark);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .pill.active {
-      background: var(--pink);
-      border-color: var(--pink);
-      color: #ffffff;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px 12px;
-    }
-
-    @media (min-width: 600px) {
-      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 16px; }
-    }
-
-    @media (min-width: 900px) {
-      .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 18px; }
-    }
-
-    .card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 8px 12px;
-      box-shadow: 0 6px 18px rgba(214, 61, 112, 0.05);
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--pink);
-    }
-
-    .card.hidden { display: none; }
-
-    .poster-wrap {
-      position: relative;
-      aspect-ratio: 2 / 3;
-      border-radius: var(--radius);
-      overflow: hidden;
-      background: var(--surface);
-    }
-
-    .poster-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .placeholder {
-      height: 100%;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic;
-      font-weight: 600;
-      font-size: 1.2rem;
-      color: var(--pink-dark);
-      background: var(--surface-2);
-    }
-
-    .num {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: #ffffff;
-      color: var(--pink-dark);
-      border:
