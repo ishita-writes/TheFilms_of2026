@@ -3,54 +3,448 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 Films</title>
+  <title>2026 &amp; Cinema</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    body {
-      background: #fff6f9;
-      color: #2b101c;
-      font-family: system-ui, sans-serif;
-      padding: 24px;
-      margin: 0;
+    :root {
+      --bg: #fff9fb;
+      --white: #ffffff;
+      --pink-soft: #ffe8f0;
+      --pink-pill: #ffd6e5;
+      --pink-border: #f4bfd2;
+      --pink: #d93b70;
+      --pink-deep: #9e214c;
+      --ink: #2b101c;
+      --muted: #8a5b6e;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 178, 207, 0.32), transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      padding: 28px 14px 80px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    /* Vintage Cinema Ticket Header */
+    .ticket {
+      position: relative;
+      background: var(--white);
+      border: 1.5px solid var(--pink-border);
+      border-radius: 22px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(217, 59, 112, 0.08);
+      overflow: hidden;
+    }
+
+    /* Ticket side notches */
+    .ticket::before,
+    .ticket::after {
+      content: "";
+      position: absolute;
+      bottom: 46px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1.5px solid var(--pink-border);
+    }
+    .ticket::before { left: -12px; }
+    .ticket::after { right: -12px; }
+
+    .admit {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--pink-deep);
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(2.5rem, 8vw, 3.8rem);
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    h1 span {
+      font-style: normal;
+      color: var(--pink);
+    }
+
+    .ticket-tear {
+      margin: 18px -20px 12px;
+      border-top: 1.5px dashed var(--pink-border);
+    }
+
+    .stats {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Cute Controls Bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 20px 0 24px;
+    }
+
+    .search-input {
+      background: var(--white);
+      border: 1.5px solid var(--pink-border);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.84rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      width: 200px;
+      outline: none;
+    }
+
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus { border-color: var(--pink); }
+
+    .btn {
+      background: var(--white);
+      border: 1.5px solid var(--pink-border);
+      color: var(--pink-deep);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn.active {
+      background: var(--pink);
+      border-color: var(--pink);
+      color: var(--white);
+    }
+
+    .btn.sparkle {
+      background: var(--pink-soft);
+    }
+
+    /* Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin-top: 20px;
+      gap: 14px 11px;
     }
-    @media (min-width: 700px) {
-      .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+    @media (min-width: 600px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 15px; }
     }
+
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 16px; }
+    }
+
     .card {
-      background: #ffffff;
-      border: 1px solid #f4c2d4;
-      border-radius: 12px;
-      padding: 8px;
+      background: var(--white);
+      border: 1.5px solid var(--pink-border);
+      border-radius: 16px;
+      padding: 7px 7px 11px;
+      box-shadow: 0 6px 16px rgba(217, 59, 112, 0.05);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--pink);
+    }
+
+    .card.spotlight {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 4px rgba(217, 59, 112, 0.22);
+      transform: scale(1.02);
+    }
+
+    .card.hidden { display: none; }
+
     .poster-wrap {
-      aspect-ratio: 2 / 3;
-      overflow: hidden;
-      border-radius: 8px;
-      background: #ffe6ef;
       position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 11px;
+      overflow: hidden;
+      background: var(--pink-soft);
     }
+
     .poster-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-    .title {
-      font-size: 0.85rem;
+
+    .placeholder {
+      width: 100%;
+      height: 100%;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
       font-weight: 600;
-      margin-top: 8px;
+      font-size: 1.15rem;
+      color: var(--pink-deep);
+      background: var(--pink-pill);
+    }
+
+    .num {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--pink-deep);
+      border: 1px solid var(--pink-border);
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .meta {
+      padding: 8px 3px 0;
+    }
+
+    .title {
+      font-size: 0.83rem;
+      font-weight: 600;
+      line-height: 1.28;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .sub {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 0.71rem;
+      color: var(--muted);
+    }
+
+    .tag.rewatch {
+      background: var(--pink-soft);
+      color: var(--pink-deep);
+      border: 1px solid var(--pink-border);
+      font-size: 0.62rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* Tap-to-View Poster Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 16, 28, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--white);
+      border: 1.5px solid var(--pink-border);
+      border-radius: 22px;
+      max-width: 320px;
+      width: 100%;
+      padding: 14px 14px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(43, 16, 28, 0.25);
+    }
+
+    .modal-poster {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      object-fit: cover;
+      background: var(--pink-soft);
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.55rem;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .modal-info {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* Floating Back-to-Top Button */
+    .top-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--pink);
+      color: var(--white);
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(217, 59, 112, 0.3);
+      cursor: pointer;
+      z-index: 50;
+    }
+
+    footer {
+      margin-top: 48px;
+      text-align: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <h1>2026 Films ({{TOTAL_COUNT}} watched · {{REWATCH_COUNT}} rewatches)</h1>
-  <main class="grid" id="grid">
-    {{CARDS}}
-  </main>
+  <div class="container">
+    <header class="ticket">
+      <div class="admit">Admit One &middot; 35mm Diary</div>
+      <h1>2026 <span>&amp;</span> Cinema</h1>
+      <div class="ticket-tear"></div>
+      <p class="stats">{{TOTAL_COUNT}} films watched &middot; {{REWATCH_COUNT}} rewatches</p>
+    </header>
+
+    <div class="toolbar">
+      <input type="search" id="search" class="search-input" placeholder="Search a film..." aria-label="Search films" />
+      <button type="button" class="btn active" data-filter="all">All</button>
+      <button type="button" class="btn" data-filter="rewatch">Rewatches &hearts;</button>
+      <button type="button" class="btn sparkle" id="randomBtn">&#10022; Pick a reel</button>
+    </div>
+
+    <main class="grid" id="grid">
+      {{CARDS}}
+    </main>
+
+    <footer>Fin &middot; 2026 film archive</footer>
+  </div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal-card">
+      <img class="modal-poster" id="modalImg" src="" alt="" />
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-info" id="modalInfo"></p>
+      <button type="button" class="btn active" id="closeModal">Close</button>
+    </div>
+  </div>
+
+  <button type="button" class="top-btn" id="topBtn" aria-label="Back to top">&uarr;</button>
+
+  <script>
+    const searchInput = document.getElementById('search');
+    const filterBtns = document.querySelectorAll('.btn[data-filter]');
+    const cards = Array.from(document.querySelectorAll('.card'));
+    const randomBtn = document.getElementById('randomBtn');
+    const topBtn = document.getElementById('topBtn');
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalInfo = document.getElementById('modalInfo');
+    const closeModal = document.getElementById('closeModal');
+    let activeFilter = 'all';
+
+    function updateCards() {
+      const q = searchInput.value.trim().toLowerCase();
+      cards.forEach(card => {
+        const title = (card.querySelector('.title')?.textContent || '').toLowerCase();
+        const isRewatch = !!card.querySelector('.tag.rewatch');
+        const show = (!q || title.includes(q)) && (activeFilter === 'all' || isRewatch);
+        card.classList.toggle('hidden', !show);
+      });
+    }
+
+    searchInput.addEventListener('input', updateCards);
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        updateCards();
+      });
+    });
+
+    randomBtn.addEventListener('click', () => {
+      const visible = cards.filter(c => !c.classList.contains('hidden'));
+      if (!visible.length) return;
+      cards.forEach(c => c.classList.remove('spotlight'));
+      const pick = visible[Math.floor(Math.random() * visible.length)];
+      pick.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      pick.classList.add('spotlight');
+      setTimeout(() => pick.classList.remove('spotlight'), 2400);
+    });
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        const img = card.querySelector('img');
+        const title = card.querySelector('.title')?.textContent || '';
+        const num = card.querySelector('.num')?.textContent || '';
+        const year = card.querySelector('.year')?.textContent || '';
+        const isRewatch = !!card.querySelector('.tag.rewatch');
+        modalTitle.textContent = title;
+        modalInfo.textContent = [num, year, isRewatch ? 'Rewatch ♥' : ''].filter(Boolean).join(' · ');
+        if (img && img.src) {
+          modalImg.src = img.src;
+          modalImg.style.display = 'block';
+        } else {
+          modalImg.style.display = 'none';
+        }
+        modal.classList.add('open');
+      });
+    });
+
+    closeModal.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+    topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  </script>
 </body>
 </html>
