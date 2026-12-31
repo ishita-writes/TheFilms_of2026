@@ -1,6 +1,6 @@
 # 2026 Film Log 
 
-A lightweight, static film diary showcasing all **67 movies** watched in 2026, styled with a pink-and-white cinema ticket-stub aesthetic.
+A lightweight, static film diary showcasing all **68 movies** watched in 2026, styled with a pink-and-white cinema ticket-stub aesthetic.
 
 **View the live site:** Click the website link in the **About** section of this repository (top-right on desktop, or under the repo description on mobile).
 
